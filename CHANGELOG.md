@@ -1,5 +1,23 @@
 # Changelog
 
+## [2026-10-31 12:14:14] Deploy
+
+**Scope**: imissyou-system
+**Authors**: dependabot[bot]
+
+## imissyou-system
+| Type | Description | Author |
+|------|-------------|--------|
+| build | bump markdown-it from 14.3.2 to 14.3.3 | @dependabot[bot] |
+
+---
+Auto deploy by GitHub Action
+Source: blog_source_code@5d8fd9a
+Date: 2026-10-31 12:14:14
+
+---
+
+
 ## [2026-10-10 23:38:14] Deploy
 
 **Scope**: editor
