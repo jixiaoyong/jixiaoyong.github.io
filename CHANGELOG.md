@@ -1,5 +1,23 @@
 # Changelog
 
+## [2026-11-14 18:18:20] Deploy
+
+**Scope**: imissyou-system
+**Authors**: jixiaoyong (Muse BOT)
+
+## imissyou-system
+| Type | Description | Author |
+|------|-------------|--------|
+| fix | remove @astrojs/tailwind integration, keep Tailwind v3 via PostCSS | @jixiaoyong (Muse BOT) |
+
+---
+Auto deploy by GitHub Action
+Source: blog_source_code@18996ae
+Date: 2026-11-14 18:18:20
+
+---
+
+
 ## [2026-11-14 13:15:19] Deploy
 
 **Scope**: editor,imissyou-system
