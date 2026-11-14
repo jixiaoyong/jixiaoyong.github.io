@@ -1,5 +1,29 @@
 # Changelog
 
+## [2026-11-14 13:15:19] Deploy
+
+**Scope**: editor,imissyou-system
+**Authors**: dependabot[bot], Muse
+
+## editor
+| Type | Description | Author |
+|------|-------------|--------|
+| build | bump vite from 7.3.5 to 7.3.7 | @dependabot[bot] |
+
+## imissyou-system
+| Type | Description | Author |
+|------|-------------|--------|
+| build | bump astro from 7.4.4 to 7.4.7 | @dependabot[bot] |
+| build | bump vite from 7.3.5 to 7.3.7 | @dependabot[bot] |
+
+---
+Auto deploy by GitHub Action
+Source: blog_source_code@a32dbb1
+Date: 2026-11-14 13:15:19
+
+---
+
+
 ## [2026-10-31 12:14:14] Deploy
 
 **Scope**: imissyou-system
