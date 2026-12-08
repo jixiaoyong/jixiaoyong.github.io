@@ -1,5 +1,30 @@
 # Changelog
 
+## [2026-12-09 02:55:50] Deploy
+
+**Scope**: imissyou-post,imissyou-system
+**Authors**: jixiaoyong
+
+## imissyou-post
+| Type | Description | Author |
+|------|-------------|--------|
+| feat | 关于页改为图版式（文左图右）并切换主图至 webp | @jixiaoyong |
+
+## imissyou-system
+| Type | Description | Author |
+|------|-------------|--------|
+| feat | 同年多次到访聚合、足迹隐私处理与导航高亮 | @jixiaoyong |
+| feat | 人生轨迹改为票据版地图 | @jixiaoyong |
+| style | 列表与文章页视觉重做 | @jixiaoyong |
+
+---
+Auto deploy by GitHub Action
+Source: blog_source_code@af2dd84a
+Date: 2026-12-09 02:55:50
+
+---
+
+
 ## [2026-11-14 18:18:20] Deploy
 
 **Scope**: imissyou-system
