@@ -1,5 +1,24 @@
 # Changelog
 
+## [2026-12-09 03:54:29] Deploy
+
+**Scope**: imissyou-system
+**Authors**: jixiaoyong
+
+## imissyou-system
+| Type | Description | Author |
+|------|-------------|--------|
+| chore | 忽略 .DS_Store，并清掉已混进 public 的几个 | @jixiaoyong |
+| perf | 地图数据精简 32%、PWA 图标压 4 倍，修正 manifest 图标路径 | @jixiaoyong |
+
+---
+Auto deploy by GitHub Action
+Source: blog_source_code@a84e26c8
+Date: 2026-12-09 03:54:29
+
+---
+
+
 ## [2026-12-09 03:44:13] Deploy
 
 **Scope**: imissyou-system
