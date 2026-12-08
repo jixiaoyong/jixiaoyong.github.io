@@ -322,14 +322,21 @@
 
   <script>
     (function () {
-      var spaProjects = ["/imissyou", "/blog", "/editor"];
-
-      var staticProjects = {
-        "/eat": { name: "今天吃什么", home: "/eat/" },
-        "/cookie": { name: "小饼干", home: "/cookie/" },
+      // 站内所有子站（各自是独立构建的静态站）。
+      // 说明：GitHub Pages 只会使用站点根目录的 /404.html，
+      // /imissyou/404.html、/blog/404.html 这些子目录里的 404 永远不会被自动使用，
+      // 所以子站的错误链接最终都会落到这里。
+      // 以前这里会把 /imissyou/xxx 改写成 /imissyou/index.html#/xxx（旧版 hash 路由遗留），
+      // 但两个子站现在都是多页静态站，hash 没有意义，只会先跳一次再被丢回首页，
+      // 地址栏还留着假路径。现在改为：保留 404 状态，按子站换文案并给出入口。
+      var subProjects = {
+        "/imissyou": { name: "小站 imissyou", home: "/imissyou/", icon: "folder-open" },
+        "/blog": { name: "博客", home: "/blog/", icon: "folder-open" },
+        "/editor": { name: "编辑器", home: "/editor/", icon: "pen-nib" },
+        "/eat": { name: "今天吃什么", home: "/eat/", icon: "folder-open" },
+        "/cookie": { name: "小饼干", home: "/cookie/", icon: "folder-open" },
       };
 
-      var ATTEMPTING_MSG = "页面未找到，正在尝试寻找正确路径…";
       var FAILURE_DESC = "您访问的页面不存在或已被移动。请选择下方链接继续浏览。";
 
       var path = window.location.pathname;
@@ -354,18 +361,6 @@
         return null;
       }
 
-      function setAttempting() {
-        var loader = document.getElementById("redirect-msg");
-        var text = loader && loader.querySelector(".recovery-text");
-        if (text) text.textContent = ATTEMPTING_MSG;
-        if (loader) {
-          loader.classList.add("visible");
-          loader.setAttribute("aria-busy", "true");
-        }
-        document.body.classList.remove("loading");
-        document.body.classList.add("ready");
-      }
-
       function setFailed(options) {
         options = options || {};
         var loader = document.getElementById("redirect-msg");
@@ -385,43 +380,6 @@
         }
         var desc = document.getElementById("error-desc");
         if (desc) desc.textContent = options.desc || FAILURE_DESC;
-      }
-
-      function handleSpaRedirect(projectRoot) {
-        var storageKey = "spa_redirect_guard";
-        var lastRedirect = sessionStorage.getItem(storageKey);
-        var now = Date.now();
-        var MAX_RETRIES = 3;
-        var TIME_WINDOW = 5000;
-
-        var guardData = { path: path, count: 1, time: now };
-
-        if (lastRedirect) {
-          try {
-            var data = JSON.parse(lastRedirect);
-            if (data.path === path && now - data.time < TIME_WINDOW) {
-              if (data.count >= MAX_RETRIES) {
-                whenReady(function () {
-                  setFailed({
-                    desc: "无法加载子应用 (" + projectRoot + ")。检测到重定向循环，可能该模块已被移除或损坏。请选择下方链接继续浏览。",
-                  });
-                });
-                sessionStorage.removeItem(storageKey);
-                return;
-              }
-              guardData.count = data.count + 1;
-              guardData.time = data.time;
-            }
-          } catch (e) { /* ignore */ }
-        }
-
-        sessionStorage.setItem(storageKey, JSON.stringify(guardData));
-
-        var subPath = path.substring(projectRoot.length);
-        if (!subPath || subPath === "/") subPath = "/";
-
-        var newUrl = projectRoot + "/index.html#" + subPath + search + hash;
-        window.location.replace(newUrl);
       }
 
       function iconHtml(name) {
@@ -465,22 +423,12 @@
         });
       }
 
-      var matchedSpa = findStartedWith(path, spaProjects);
+      var matchedProject = findStartedWith(path, subProjects);
 
-      if (matchedSpa) {
-        whenReady(function () {
-          setAttempting();
-          requestAnimationFrame(function () {
-            handleSpaRedirect(matchedSpa);
-          });
-        });
+      if (matchedProject) {
+        handleStaticError(matchedProject);
       } else {
-        var matchedStatic = findStartedWith(path, staticProjects);
-        if (matchedStatic) {
-          handleStaticError(matchedStatic);
-        } else {
-          whenReady(setFailed);
-        }
+        whenReady(setFailed);
       }
     })();
   </script>
