@@ -306,7 +306,7 @@
   </section>
 
   <footer class="colophon">
-    <span>© 2016–2026 JI, XIAOYONG</span>
+    <span>© 2016–<span id="current-year">2026</span> JI, XIAOYONG</span>
     <a class="domain" href="https://jixiaoyong.github.io"><b>jixiaoyong</b>.github.io</a>
   </footer>
 </div>
@@ -498,6 +498,13 @@ if (q.get('look')) {
   const [lx, ly] = q.get('look').split(',').map(Number);
   setTimeout(() => { pupils.forEach(p => p.style.transition = 'none'); moveEyes(lx || 0, ly || 0, false); }, 60);
 }
+</script>
+<script>
+  /* 版权年份自动跟随当前年 */
+  (function(){
+    var el = document.getElementById('current-year');
+    if (el) el.textContent = new Date().getFullYear();
+  })();
 </script>
 </body>
 </html>
