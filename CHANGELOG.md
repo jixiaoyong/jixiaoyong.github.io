@@ -1,5 +1,23 @@
 # Changelog
 
+## [2026-12-09 04:09:26] Deploy
+
+**Scope**: imissyou-system
+**Authors**: jixiaoyong
+
+## imissyou-system
+| Type | Description | Author |
+|------|-------------|--------|
+| fix | 修复 Dependabot 全部 10 项告警，critical/high 清零 | @jixiaoyong |
+
+---
+Auto deploy by GitHub Action
+Source: blog_source_code@3584eb5e
+Date: 2026-12-09 04:09:26
+
+---
+
+
 ## [2026-12-09 03:54:29] Deploy
 
 **Scope**: imissyou-system
