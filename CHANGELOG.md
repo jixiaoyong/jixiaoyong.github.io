@@ -1,5 +1,23 @@
 # Changelog
 
+## [2026-12-09 03:00:33] Deploy
+
+**Scope**: imissyou-system
+**Authors**: jixiaoyong
+
+## imissyou-system
+| Type | Description | Author |
+|------|-------------|--------|
+| style | 页脚协议标识改为注脚式 | @jixiaoyong |
+
+---
+Auto deploy by GitHub Action
+Source: blog_source_code@64e7c495
+Date: 2026-12-09 03:00:33
+
+---
+
+
 ## [2026-12-09 02:55:50] Deploy
 
 **Scope**: imissyou-post,imissyou-system
