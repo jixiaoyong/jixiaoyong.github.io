@@ -1,5 +1,31 @@
 # Changelog
 
+## [2026-12-09 03:44:13] Deploy
+
+**Scope**: imissyou-system
+**Authors**: jixiaoyong
+
+## imissyou-system
+| Type | Description | Author |
+|------|-------------|--------|
+| perf | 搜索索引改为打开搜索框时才加载 | @jixiaoyong |
+| perf | 把 zod/js-yaml/markdown-it 从客户端首屏包里拆出去 | @jixiaoyong |
+| fix | 404 页面去掉旧 SPA 重定向兜底 | @jixiaoyong |
+| perf | 头像压到 192px、清理死文件，文章作者头像也走双图切换 | @jixiaoyong |
+| perf | map 短代码改为懒加载，正文页不再打包 echarts | @jixiaoyong |
+| fix | 修复英文界面 React #418 水合不匹配 | @jixiaoyong |
+| perf | 头像改为双图 CSS 切换，消除暗色刷新时先白后黑的闪烁 | @jixiaoyong |
+| fix | 暗色头像改用透明底版本，去掉四角白边 | @jixiaoyong |
+| fix | 统一主题状态源，修复头部与页面主题不同步、头像不随主题切换 | @jixiaoyong |
+
+---
+Auto deploy by GitHub Action
+Source: blog_source_code@5b3467a1
+Date: 2026-12-09 03:44:13
+
+---
+
+
 ## [2026-12-09 03:00:33] Deploy
 
 **Scope**: imissyou-system

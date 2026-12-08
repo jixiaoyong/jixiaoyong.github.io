@@ -1,1 +1,0 @@
-import"./blog.config.C1jZ6_zt.js";var e=()=>{let e=`/imissyou`;return e.endsWith(`/`)?e:`${e}/`},t=t=>{if(!t)return;if(t.startsWith(`http`)||t.startsWith(`//`))return t;let n=e();return t.startsWith(`/`)?n===`/`?t:`${n}${t.substring(1)}`:`${n}${t}`};export{t as n,e as t};
