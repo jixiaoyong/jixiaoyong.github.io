@@ -155,17 +155,57 @@ const applyTheme = (theme) => {
         }
     });
 
-    // Update mobile menu theme text using i18n
+    // Update theme text (mobile sheet + desktop nav) using i18n
+    const i18n = I18nManager.getI18n();
+    const themeLabel = i18n.common.theme[theme] || theme;
     const textMobile = document.getElementById('theme-text-mobile');
-    if (textMobile) {
-        const i18n = I18nManager.getI18n();
-        textMobile.textContent = i18n.common.theme[theme] || theme;
-    }
+    if (textMobile) textMobile.textContent = themeLabel;
+    document.querySelectorAll('.theme-text-desktop').forEach(el => { el.textContent = themeLabel; });
 };
 
 /**
  * I18n Manager to handle global language state and UI updates
  */
+
+// ===========================================
+// Excerpt: fill exactly three lines, then ellipsis
+// 用 CSS line-clamp 时，遇到放不下的长英文词会在第三行尾部留白再省略；
+// 这里按真实行高逐字二分，保证填满三行后再省略。
+// ===========================================
+function fitExcerpt(el) {
+    if (!el) return;
+    const full = el.dataset.full !== undefined ? el.dataset.full : el.textContent;
+    el.dataset.full = full;
+    const cs = getComputedStyle(el);
+    const lh = parseFloat(cs.lineHeight) || 24;
+    const max = lh * 3 + 1;
+    el.style.webkitLineClamp = 'unset';
+    el.style.display = 'block';
+    el.style.overflow = 'visible';
+    let lo = 0, hi = full.length, best = 0;
+    while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        el.textContent = full.slice(0, mid);
+        if (el.getBoundingClientRect().height <= max) { best = mid; lo = mid + 1; } else { hi = mid - 1; }
+    }
+    while (best > 0 && /[A-Za-z0-9_]/.test(full[best - 1]) && /[A-Za-z0-9_]/.test(full[best] || '')) best--;
+    const text = full.slice(0, best).replace(/[\s，、,；;：:·]+$/, '');
+    el.textContent = best < full.length ? text + '…' : text;
+    el.style.webkitLineClamp = '';
+    el.style.display = '';
+    el.style.overflow = '';
+}
+
+function fitAllExcerpts() {
+    document.querySelectorAll('.post-excerpt p').forEach(fitExcerpt);
+}
+
+let excerptResizeTimer;
+window.addEventListener('resize', () => {
+    clearTimeout(excerptResizeTimer);
+    excerptResizeTimer = setTimeout(fitAllExcerpts, 150);
+});
+
 const I18nUtils = {
     getStorage(key, def) {
         try {
@@ -322,7 +362,7 @@ const I18nManager = {
             const tagsStr = item.getAttribute(`data-i18n-${lang}-tags`);
 
             if (title) {
-                const titleEl = item.querySelector('h2 a');
+                const titleEl = item.querySelector('.post-title a') || item.querySelector('h2 a');
                 if (titleEl) titleEl.textContent = title;
                 
                 // Update links with fallback
@@ -334,14 +374,17 @@ const I18nManager = {
             }
             if (excerpt) {
                 const excerptEl = item.querySelector('.post-excerpt p');
-                if (excerptEl) excerptEl.textContent = excerpt;
+                if (excerptEl) {
+                    excerptEl.dataset.full = excerpt;
+                    fitExcerpt(excerptEl);
+                }
             }
             if (tagsStr) {
                 const tagsRaw = tagsStr.split(',').filter(t => t);
                 const tagsContainer = item.querySelector('.post-tags');
                 if (tagsContainer && tagsRaw.length > 0) {
                     // Re-render tags
-                    tagsContainer.innerHTML = tagsRaw.map(tag => `<a href="?tag=${encodeURIComponent(tag)}" class="tag">#${tag}</a>`).join('\n');
+                    tagsContainer.innerHTML = tagsRaw.map(tag => `<a href="?tag=${encodeURIComponent(tag)}" class="tag">${tag}</a>`).join('\n');
                 }
             }
         });
@@ -723,6 +766,7 @@ document.addEventListener('click', (e) => {
 // Init
 document.addEventListener('DOMContentLoaded', () => {
     console.log('[Init] DOMContentLoaded');
+    fitAllExcerpts();
     // 1. Initial I18n Init
     // Note: I18nManager.getLang() now uses window.__CURRENT_LANG__ which is already smart.
     // We execute updateUI to ensure binding of data-i18n elements if they need to change from SSG default.
@@ -912,50 +956,25 @@ document.addEventListener('DOMContentLoaded', () => {
             // Default to Chinese or first translation
             const t = post.translations[I18nManager.getLang()] || post.translations['zh'] || Object.values(post.translations)[0];
             const displayTags = t.tags || post.tags || [];
-            const tagsHtml = displayTags.length > 0
-                ? displayTags.map(tag => `<a href="?tag=${encodeURIComponent(tag)}" class="tag">#${tag}</a>`).join('')
+            const tagsHtml = displayTags
+                .map(tag => `<a href="?tag=${encodeURIComponent(tag)}" class="tag">${tag}</a>`).join('');
+            const updatedDate = String(post.updated || '').slice(0, 10);
+            const updated = (updatedDate && updatedDate !== post.date)
+                ? `<span class="post-updated">更新于 ${updatedDate}</span>`
                 : '';
 
-            if (post.coverImage) {
-                return `
-                    <div class="post-item has-cover" ${dataAttrs}>
-                        <div class="post-header-row">
-                            <div class="post-cover">
-                                <a href="${t.path}">
-                                    <img src="${post.coverImage}" alt="${t.title}" loading="lazy"/>
-                                </a>
-                            </div>
-                            <div class="post-header">
-                                <h2><a href="${t.path}">${t.title}</a></h2>
-                                <span class="post-date">${post.date}</span>
-                            </div>
-                        </div>
-                        <div class="post-body">
-                            <div class="post-excerpt">
-                                <p>${t.excerpt}</p>
-                            </div>
-                            <div class="post-tags">
-                                ${tagsHtml}
-                            </div>
-                        </div>
+            return `
+                <article class="post-item" ${dataAttrs}>
+                    <h2 class="post-title"><a href="${t.path}">${t.title}</a></h2>
+                    <div class="post-date"><span class="post-published">${post.date}</span>${updated}</div>
+                    <div class="post-excerpt">
+                        <p data-full="${(t.excerpt || '').replace(/"/g, '&quot;')}">${t.excerpt}</p>
                     </div>
-                `;
-            } else {
-                return `
-                    <div class="post-item" ${dataAttrs}>
-                        <div class="post-header">
-                            <h2><a href="${t.path}">${t.title}</a></h2>
-                            <span class="post-date">${post.date}</span>
-                        </div>
-                        <div class="post-excerpt">
-                            <p>${t.excerpt}</p>
-                        </div>
-                        <div class="post-tags">
-                            ${tagsHtml}
-                        </div>
+                    <div class="post-tags">
+                        ${tagsHtml}
                     </div>
-                `;
-            }
+                </article>
+            `;
         };
 
         // Load more posts
@@ -980,7 +999,25 @@ document.addEventListener('DOMContentLoaded', () => {
                     const temp = document.createElement('div');
                     temp.innerHTML = createPostItemHtml(post);
                     const child = temp.firstElementChild;
-                    if (child) postList.appendChild(child);
+                    if (!child) return;
+
+                    // Insert into the matching year group, creating it when needed.
+                    const year = String(post.date || '').slice(0, 4);
+                    let group = postList.querySelector(`.yr[data-year="${year}"]`);
+                    if (!group) {
+                        group = document.createElement('section');
+                        group.className = 'yr';
+                        group.dataset.year = year;
+                        group.innerHTML = `<div class="yr-head"><h2>${year}</h2><span class="yr-count">0 篇</span></div><div class="yr-list"></div>`;
+                        postList.appendChild(group);
+                    }
+                    group.querySelector('.yr-list').appendChild(child);
+
+                    const countEl = group.querySelector('.yr-count');
+                    if (countEl) countEl.textContent = `${group.querySelectorAll('.post-item').length} 篇`;
+
+                    const excerptEl = child.querySelector('.post-excerpt p');
+                    if (excerptEl) fitExcerpt(excerptEl);
                 });
 
                 loadedPosts += nextBatch.length;
@@ -1070,30 +1107,38 @@ document.addEventListener('DOMContentLoaded', () => {
         const text = code.innerText;
         const lineCount = text.split('\n').length;
 
-        // Threshold: 20 lines
-        if (lineCount > 20) {
-            const wrapper = document.createElement('div');
-            wrapper.className = 'code-wrapper collapsed';
-
-            // Insert wrapper
+        // 所有代码块都包一层，便于放放大按钮；超过 20 行才默认折叠
+        let wrapper = pre.parentElement;
+        if (!wrapper || !wrapper.classList.contains('code-wrapper')) {
+            wrapper = document.createElement('div');
+            wrapper.className = 'code-wrapper';
             pre.parentNode.insertBefore(wrapper, pre);
             wrapper.appendChild(pre);
+        }
+
+        // Threshold: 20 lines
+        if (lineCount > 20) {
+            wrapper.classList.add('collapsed');
 
             // Button
             const btn = document.createElement('button');
             btn.className = 'code-expand-btn';
-            btn.innerHTML = '<i class="fas fa-chevron-down"></i> Expand Code';
+            const iconDown = '<svg class="ce-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+            const iconUp = '<svg class="ce-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>';
+            btn.innerHTML = iconDown + '<span>展开代码</span>';
 
             btn.onclick = () => {
                 const isCollapsed = wrapper.classList.contains('collapsed');
                 if (isCollapsed) {
                     wrapper.classList.remove('collapsed');
                     wrapper.classList.add('expanded');
-                    btn.innerHTML = '<i class="fas fa-chevron-up"></i> Collapse Code';
+                    btn.innerHTML = iconUp + '<span>收起代码</span>';
                 } else {
                     wrapper.classList.remove('expanded');
                     wrapper.classList.add('collapsed');
-                    btn.innerHTML = '<i class="fas fa-chevron-down"></i> Expand Code';
+                    const iconDown = '<svg class="ce-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+            const iconUp = '<svg class="ce-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>';
+            btn.innerHTML = iconDown + '<span>展开代码</span>';
                     wrapper.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 }
             };
@@ -1198,7 +1243,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // Check if table is tall enough to benefit from sticky headers
         // Only apply if table has more than ~5 rows (roughly 250px)
         const tableHeight = table.offsetHeight;
-        if (tableHeight > 250) {
+        const stickyThreshold = Math.max(320, window.innerHeight * 0.55);
+        if (tableHeight > stickyThreshold) {
             wrapper.classList.add('sticky-header');
         } else {
             wrapper.classList.remove('sticky-header');
@@ -1207,6 +1253,202 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Initialize tables
     initSmartTables();
+
+    // 6.4.1 Code block fullscreen zoom
+    const initCodeZoom = () => {
+        const icoZoom = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>';
+        const icoClose = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9H4V4"/><path d="M15 9h5V4"/><path d="M15 15h5v5"/><path d="M9 15H4v5"/></svg>';
+
+        const closeCodeZoom = () => {
+            const pre = document.querySelector('pre.code-zoom-open');
+            if (!pre) return;
+            window.dispatchEvent(new Event('scroll'));
+            pre.classList.remove('code-zoom-open');
+            document.body.classList.remove('table-zoom-lock');
+            const b = pre.parentElement && pre.parentElement.querySelector('.code-zoom-btn');
+            if (b) { b.innerHTML = icoZoom; b.title = '放大代码'; b.setAttribute('aria-label', '放大代码'); b.classList.remove('zoomed'); }
+        };
+
+        document.querySelectorAll('.article-content .code-wrapper').forEach(wrapper => {
+            const pre = wrapper.querySelector(':scope > pre');
+            if (!pre) return;
+            if (wrapper.querySelector(':scope > .code-zoom-btn')) return;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'code-zoom-btn';
+            btn.innerHTML = icoZoom;
+            btn.title = '放大代码';
+            btn.setAttribute('aria-label', '放大代码');
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const willOpen = !pre.classList.contains('code-zoom-open');
+                closeCodeZoom();
+                if (willOpen) {
+                    pre.classList.add('code-zoom-open');
+                    document.body.classList.add('table-zoom-lock');
+                    document.querySelectorAll('.table-sticky-head').forEach(b => b.classList.remove('is-on'));
+                    btn.innerHTML = icoClose;
+                    btn.title = '退出全屏';
+                    btn.setAttribute('aria-label', '退出全屏');
+                    btn.classList.add('zoomed');
+                }
+            });
+            wrapper.appendChild(btn);
+        });
+
+        if (!window.__codeZoomEscBound) {
+            window.__codeZoomEscBound = true;
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeCodeZoom();
+            });
+            document.addEventListener('click', (e) => {
+                const pre = document.querySelector('pre.code-zoom-open');
+                if (pre && !pre.contains(e.target)) closeCodeZoom();
+            });
+        }
+    };
+
+    initCodeZoom();
+
+    // 6.5.0 长表格：表头吸附视口顶部（表格本身完整展开，不设高度上限）
+    const initStickyTableHead = () => {
+        document.querySelectorAll('.article-content .table-wrapper').forEach(wrapper => {
+            const table = wrapper.querySelector('table');
+            if (!table || !table.tHead || !table.tHead.rows.length) return;
+            if (wrapper.dataset.stickyHeadBound) return;
+            if (table.offsetHeight < window.innerHeight * 0.6) return;
+            wrapper.dataset.stickyHeadBound = '1';
+
+            const bar = document.createElement('div');
+            bar.className = 'table-sticky-head';
+            const inner = document.createElement('div');
+            inner.className = 'table-sticky-head-inner';
+            const clone = table.cloneNode(true);
+            clone.querySelectorAll('tbody, tfoot').forEach(n => n.remove());
+            inner.appendChild(clone);
+            bar.appendChild(inner);
+
+            const ths = [...table.tHead.rows[0].cells];
+            // 克隆表头沿用原表头的排版尺寸，避免字号/内边距不一致
+            const thStyle = ths.length ? getComputedStyle(ths[0]) : null;
+            if (thStyle) {
+                clone.querySelectorAll('th').forEach(c => {
+                    c.style.fontSize = thStyle.fontSize;
+                    c.style.padding = thStyle.padding;
+                    c.style.fontWeight = thStyle.fontWeight;
+                    c.style.lineHeight = thStyle.lineHeight;
+                    c.style.letterSpacing = thStyle.letterSpacing;
+                    c.style.borderRight = thStyle.borderRightWidth + ' solid ' + thStyle.borderRightColor;
+                    c.style.borderLeft = thStyle.borderLeftWidth + ' solid ' + thStyle.borderLeftColor;
+                    c.style.borderBottom = thStyle.borderBottomWidth + ' solid ' + thStyle.borderBottomColor;
+                });
+            }
+            const header = document.querySelector('header');
+            let raf = 0;
+            const sync = () => {
+                raf = 0;
+                const wr = wrapper.getBoundingClientRect();
+                const headH = table.tHead.offsetHeight;
+                const headerH = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+                if (document.body.classList.contains('table-zoom-lock') || wrapper.classList.contains('zoom-open')) {
+                    bar.classList.remove('is-on');
+                    return;
+                }
+                const on = wr.top < headerH && wr.bottom - headH > headerH;
+                bar.classList.toggle('is-on', on);
+                if (!on) return;
+                bar.style.top = headerH + 'px';
+                bar.style.left = wr.left + 'px';
+                bar.style.width = wrapper.clientWidth + 'px';
+                bar.style.height = headH + 'px';
+                clone.style.width = table.offsetWidth + 'px';
+                const cr = clone.tHead.rows[0].cells;
+                for (let i = 0; i < cr.length; i++) {
+                    if (ths[i]) cr[i].style.width = ths[i].getBoundingClientRect().width + 'px';
+                }
+                inner.style.transform = 'translateX(' + (-wrapper.scrollLeft) + 'px)';
+            };
+            const schedule = () => { if (!raf) raf = requestAnimationFrame(sync); };
+
+            if (!document.body.contains(bar)) document.body.appendChild(bar);
+            window.addEventListener('scroll', schedule, { passive: true });
+            window.addEventListener('resize', schedule);
+            wrapper.addEventListener('scroll', schedule, { passive: true });
+            schedule();
+        });
+    };
+
+    initStickyTableHead();
+
+    // 6.5.1 Table fullscreen zoom
+    const initTableZoom = () => {
+        const icoZoom = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>';
+        const icoClose = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9H4V4"/><path d="M15 9h5V4"/><path d="M15 15h5v5"/><path d="M9 15H4v5"/></svg>';
+
+        let fabEl = document.querySelector('.zoom-exit-fab');
+        if (!fabEl) {
+            fabEl = document.createElement('button');
+            fabEl.type = 'button';
+            fabEl.className = 'zoom-exit-fab';
+            fabEl.innerHTML = icoClose;
+            fabEl.title = '退出全屏';
+            fabEl.setAttribute('aria-label', '退出全屏');
+            fabEl.addEventListener('click', (e) => { e.stopPropagation(); closeZoom(); });
+            document.body.appendChild(fabEl);
+        }
+
+        const closeZoom = () => {
+            const open = document.querySelector('.table-wrapper.zoom-open');
+            if (!open) return;
+            window.dispatchEvent(new Event('scroll'));
+            open.classList.remove('zoom-open');
+            document.body.classList.remove('table-zoom-lock');
+            const fab = document.querySelector('.zoom-exit-fab');
+            if (fab) fab.classList.remove('is-on');
+            const b = open.querySelector('.table-zoom-btn');
+            if (b) { b.innerHTML = icoZoom; b.title = '放大表格'; b.setAttribute('aria-label', '放大表格'); }
+        };
+
+        document.querySelectorAll('.article-content .table-wrapper').forEach(wrapper => {
+            if (wrapper.querySelector(':scope > .table-zoom-btn')) return;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'table-zoom-btn';
+            btn.innerHTML = icoZoom;
+            btn.title = '放大表格';
+            btn.setAttribute('aria-label', '放大表格');
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const willOpen = !wrapper.classList.contains('zoom-open');
+                closeZoom();
+                if (willOpen) {
+                    wrapper.classList.add('zoom-open');
+                    document.body.classList.add('table-zoom-lock');
+                    document.querySelectorAll('.table-sticky-head').forEach(b => b.classList.remove('is-on'));
+                    if (fabEl) fabEl.classList.add('is-on');
+                    btn.innerHTML = icoClose;
+                    btn.title = '退出全屏';
+                    btn.setAttribute('aria-label', '退出全屏');
+                }
+            });
+            wrapper.appendChild(btn);
+        });
+
+        if (!window.__tableZoomEscBound) {
+            window.__tableZoomEscBound = true;
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeZoom();
+            });
+            document.addEventListener('click', (e) => {
+                const open = document.querySelector('.table-wrapper.zoom-open');
+                if (open && !open.contains(e.target)) closeZoom();
+            });
+        }
+    };
+
+    initTableZoom();
 
     // Re-evaluate on window resize (debounced)
     let resizeTimeout;
@@ -1279,53 +1521,169 @@ document.addEventListener('DOMContentLoaded', () => {
     initImageLoadingState();
 
 
-    // 7. Image Captions and Lightbox
+    // 7. Image Lightbox
+    // 初始与正文同宽 → 滚轮以光标为中心缩放 → 拖拽平移 → 双击复位
     const articleContent = document.querySelector('.article-content');
     if (articleContent) {
-        // Create lightbox container
         const lightbox = document.createElement('div');
         lightbox.className = 'image-lightbox';
-        lightbox.innerHTML = '<img src="" alt="">';
+        lightbox.innerHTML = [
+            '<img src="" alt="">',
+            '<button class="image-lightbox-close" type="button" aria-label="关闭">',
+            '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">',
+            '<line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>',
+            '</svg></button>',
+            '<div class="image-lightbox-hint">滚轮缩放 · 拖拽移动 · 双击复位</div>'
+        ].join('');
         document.body.appendChild(lightbox);
 
         const lightboxImg = lightbox.querySelector('img');
+        const closeBtn = lightbox.querySelector('.image-lightbox-close');
+        const hint = lightbox.querySelector('.image-lightbox-hint');
 
-        // Close lightbox on click
-        lightbox.addEventListener('click', () => {
+        const MIN_RATIO = 0.2;   // 相对初始比例的最小缩放
+        const MAX_RATIO = 8;     // 相对初始比例的最大缩放
+        let baseScale = 1;
+        let scale = 1;
+        let tx = 0;
+        let ty = 0;
+        let dragging = false;
+        let dragOrigin = null;
+        let hintTimer = 0;
+
+        const applyTransform = () => {
+            lightboxImg.style.transform =
+                `translate(-50%, -50%) translate(${tx}px, ${ty}px) scale(${scale})`;
+        };
+
+        const resetView = () => {
+            scale = baseScale;
+            tx = 0;
+            ty = 0;
+            applyTransform();
+        };
+
+        const showHint = () => {
+            hint.classList.remove('hide');
+            clearTimeout(hintTimer);
+            hintTimer = setTimeout(() => hint.classList.add('hide'), 2600);
+        };
+
+        const closeLightbox = () => {
             lightbox.classList.remove('active');
             document.body.style.overflow = '';
-        });
+            dragging = false;
+            dragOrigin = null;
+            lightboxImg.classList.remove('is-dragging');
+            // 关键：父层 visibility:hidden 会被子元素的 visibility:visible 覆盖，
+            // 残留的 img 会继续接住光标和点击（表现为「手」且点不动），这里显式收回
+            lightboxImg.style.visibility = 'hidden';
+        };
 
-        // Close on Escape key
+        // 初始比例：正文宽 / 视口 / 原图三者取小，且不放大
+        const layoutImage = () => {
+            const nw = lightboxImg.naturalWidth || 0;
+            const nh = lightboxImg.naturalHeight || 0;
+            if (!nw || !nh) return;
+            const contentW = articleContent.clientWidth || 720;
+            const vw = window.innerWidth || 1200;
+            const vh = window.innerHeight || 900;
+            baseScale = Math.min(contentW / nw, (vh * 0.86) / nh, (vw * 0.92) / nw, 1);
+            baseScale = Math.max(baseScale, 0.02);
+            lightboxImg.style.width = nw + 'px';
+            lightboxImg.style.height = 'auto';
+            resetView();
+            lightboxImg.style.visibility = 'visible';
+        };
+
+        const openLightbox = (img) => {
+            lightboxImg.style.visibility = 'hidden';
+            lightboxImg.alt = img.alt || '';
+            lightboxImg.src = img.src;
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            showHint();
+
+            if (lightboxImg.complete && lightboxImg.naturalWidth) {
+                layoutImage();
+            } else {
+                lightboxImg.onload = () => {
+                    lightboxImg.onload = null;
+                    layoutImage();
+                };
+            }
+        };
+
+        // 关闭：点遮罩 / 右上按钮 / Esc
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+        closeBtn.addEventListener('click', closeLightbox);
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && lightbox.classList.contains('active')) {
-                lightbox.classList.remove('active');
-                document.body.style.overflow = '';
-            }
+            if (e.key === 'Escape' && lightbox.classList.contains('active')) closeLightbox();
         });
 
-        const images = articleContent.querySelectorAll('img');
-        images.forEach(img => {
-            const alt = img.getAttribute('alt');
+        // 滚轮：以光标位置为锚点缩放
+        lightbox.addEventListener('wheel', (e) => {
+            if (!lightbox.classList.contains('active')) return;
+            e.preventDefault();
+            const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+            const next = Math.min(baseScale * MAX_RATIO, Math.max(baseScale * MIN_RATIO, scale * factor));
+            if (next === scale) return;
+            const px = e.clientX - window.innerWidth / 2;
+            const py = e.clientY - window.innerHeight / 2;
+            const k = next / scale;
+            tx = px - (px - tx) * k;
+            ty = py - (py - ty) * k;
+            scale = next;
+            applyTransform();
+        }, { passive: false });
 
-            // Add caption if alt text exists and is not empty
-            if (alt && alt.trim()) {
-                const figure = document.createElement('figure');
-                const caption = document.createElement('figcaption');
-                caption.textContent = alt;
+        // 拖拽平移
+        const startDrag = (x, y) => {
+            dragging = true;
+            dragOrigin = { x, y, tx, ty };
+            lightboxImg.classList.add('is-dragging');
+        };
+        const moveDrag = (x, y) => {
+            if (!dragging || !dragOrigin) return;
+            tx = dragOrigin.tx + (x - dragOrigin.x);
+            ty = dragOrigin.ty + (y - dragOrigin.y);
+            applyTransform();
+        };
+        const endDrag = () => {
+            dragging = false;
+            dragOrigin = null;
+            lightboxImg.classList.remove('is-dragging');
+        };
 
-                img.parentNode.insertBefore(figure, img);
-                figure.appendChild(img);
-                figure.appendChild(caption);
+        lightboxImg.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            startDrag(e.clientX, e.clientY);
+        });
+        window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+        window.addEventListener('mouseup', endDrag);
+
+        lightboxImg.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        lightboxImg.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 1) {
+                e.preventDefault();
+                moveDrag(e.touches[0].clientX, e.touches[0].clientY);
             }
+        }, { passive: false });
+        lightboxImg.addEventListener('touchend', endDrag);
 
-            // Click to open lightbox
-            img.addEventListener('click', () => {
-                lightboxImg.src = img.src;
-                lightboxImg.alt = img.alt || '';
-                lightbox.classList.add('active');
-                document.body.style.overflow = 'hidden';
-            });
+        // 双击复位
+        lightboxImg.addEventListener('dblclick', (e) => {
+            e.preventDefault();
+            resetView();
+        });
+
+        // 正文图片：图注由构建层生成，这里只挂打开查看器
+        articleContent.querySelectorAll('img').forEach(img => {
+            img.addEventListener('click', () => openLightbox(img));
         });
     }
 

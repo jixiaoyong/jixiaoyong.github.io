@@ -1,5 +1,23 @@
 # Changelog
 
+## [2026-12-10 00:44:35] Deploy
+
+**Scope**: blog-post
+**Authors**: jixiaoyong
+
+## blog-post
+| Type | Description | Author |
+|------|-------------|--------|
+| feat | 图片本地化转 WebP、构建层图注、图片缩放查看器、关于页视觉重做 | @jixiaoyong |
+
+---
+Auto deploy by GitHub Action
+Source: blog_source_code@e9622a38
+Date: 2026-12-10 00:44:35
+
+---
+
+
 ## [2026-12-09 04:09:26] Deploy
 
 **Scope**: imissyou-system
