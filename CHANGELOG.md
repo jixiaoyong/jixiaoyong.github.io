@@ -1,5 +1,25 @@
 # Changelog
 
+## [2026-12-12 13:24:47] Deploy
+
+**Scope**: imissyou-system
+**Authors**: jixiaoyong
+
+## imissyou-system
+| Type | Description | Author |
+|------|-------------|--------|
+| chore | 移除已废弃的 Vite SPA 入口与页面组件 | @jixiaoyong |
+| fix | 首屏主题脚本逐项兜底，存储被禁时退回系统偏好 | @jixiaoyong |
+| fix | 年份高亮改为实时重算，修复懒加载后 201X 分组不加黑 | @jixiaoyong |
+
+---
+Auto deploy by GitHub Action
+Source: blog_source_code@43d0b39e
+Date: 2026-12-12 13:24:47
+
+---
+
+
 ## [2026-12-10 00:44:35] Deploy
 
 **Scope**: blog-post
