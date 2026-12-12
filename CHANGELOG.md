@@ -1,5 +1,29 @@
 # Changelog
 
+## [2026-12-12 13:50:01] Deploy
+
+**Scope**: imissyou-post,imissyou-system
+**Authors**: jixiaoyong
+
+## imissyou-post
+| Type | Description | Author |
+|------|-------------|--------|
+| fix | PWA manifest 拆分明暗两份并跟随主题 | @jixiaoyong |
+
+## imissyou-system
+| Type | Description | Author |
+|------|-------------|--------|
+| fix | 日期解析改为字面量切分并接入 vitest | @jixiaoyong |
+| chore | 删除 12 个无引用组件与数据文件 | @jixiaoyong |
+
+---
+Auto deploy by GitHub Action
+Source: blog_source_code@6e19d5c6
+Date: 2026-12-12 13:50:01
+
+---
+
+
 ## [2026-12-12 13:24:47] Deploy
 
 **Scope**: imissyou-system
