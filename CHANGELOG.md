@@ -1,5 +1,28 @@
 # Changelog
 
+## [2026-12-27 03:33:29] Deploy
+
+**Scope**: editor,imissyou-system
+**Authors**: jixiaoyong (Muse BOT)
+
+## editor
+| Type | Description | Author |
+|------|-------------|--------|
+| fix | bump vite from 7.3.7 to 7.3.8 | @jixiaoyong (Muse BOT) |
+
+## imissyou-system
+| Type | Description | Author |
+|------|-------------|--------|
+| fix | bump vite from 7.3.7 to 7.3.8 | @jixiaoyong (Muse BOT) |
+
+---
+Auto deploy by GitHub Action
+Source: blog_source_code@b0fec75e
+Date: 2026-12-27 03:33:29
+
+---
+
+
 ## [2026-12-12 13:50:01] Deploy
 
 **Scope**: imissyou-post,imissyou-system
