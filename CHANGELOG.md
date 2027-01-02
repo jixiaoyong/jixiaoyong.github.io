@@ -1,5 +1,31 @@
 # Changelog
 
+## [2027-01-03 01:20:16] Deploy
+
+**Scope**: editor,imissyou-system
+**Authors**: jixiaoyong, dependabot[bot]
+
+## editor
+| Type | Description | Author |
+|------|-------------|--------|
+| fix | 迁移 Tailwind CSS 4 配置并修复 PR #128 构建 | @jixiaoyong |
+| build | bump tailwindcss from 3.4.19 to 4.3.5 | @dependabot[bot] |
+
+## imissyou-system
+| Type | Description | Author |
+|------|-------------|--------|
+| fix | 修复 Tailwind 4 未扫描到 gap-x-8 导致的视觉回归 | @jixiaoyong |
+| fix | 迁移 Tailwind CSS 4 配置并修复 PR #128 构建 | @jixiaoyong |
+| build | bump tailwindcss from 3.4.19 to 4.3.5 | @dependabot[bot] |
+
+---
+Auto deploy by GitHub Action
+Source: blog_source_code@4719d977
+Date: 2027-01-03 01:20:16
+
+---
+
+
 ## [2027-01-03 01:16:16] Deploy
 
 **Scope**: blog-system,editor,imissyou-system
