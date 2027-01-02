@@ -1,5 +1,33 @@
 # Changelog
 
+## [2027-01-03 01:16:16] Deploy
+
+**Scope**: blog-system,editor,imissyou-system
+**Authors**: jixiaoyong, dependabot[bot]
+
+## blog-system
+| Type | Description | Author |
+|------|-------------|--------|
+| build | bump typescript from 5.8.3 to 7.1.2 | @dependabot[bot] |
+
+## editor
+| Type | Description | Author |
+|------|-------------|--------|
+| build | bump typescript from 5.8.3 to 7.1.2 | @dependabot[bot] |
+
+## imissyou-system
+| Type | Description | Author |
+|------|-------------|--------|
+| build | bump typescript from 5.8.3 to 7.1.2 | @dependabot[bot] |
+
+---
+Auto deploy by GitHub Action
+Source: blog_source_code@8c1d2d41
+Date: 2027-01-03 01:16:16
+
+---
+
+
 ## [2027-01-02 23:56:58] Deploy
 
 **Scope**: blog-system,editor,imissyou-system
