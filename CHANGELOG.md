@@ -1,5 +1,18 @@
 # Changelog
 
+## [2027-01-03 01:44:55] Deploy
+
+**Scope**: blog,imissyou,editor
+**Authors**: jixiaoyong
+
+---
+Auto deploy by GitHub Action
+Source: blog_source_code@c885f866
+Date: 2027-01-03 01:44:55
+
+---
+
+
 ## [2027-01-03 01:34:32] Deploy
 
 **Scope**: global
