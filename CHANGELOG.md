@@ -1,5 +1,33 @@
 # Changelog
 
+## [2027-01-03 02:42:34] Deploy
+
+**Scope**: blog-system,editor,imissyou-system
+**Authors**: jixiaoyong
+
+## blog-system
+| Type | Description | Author |
+|------|-------------|--------|
+| chore | PR #144: 升级 @types/node 26 并通过本地验证 | @jixiaoyong |
+
+## editor
+| Type | Description | Author |
+|------|-------------|--------|
+| chore | PR #144: 升级 @types/node 26 并通过本地验证 | @jixiaoyong |
+
+## imissyou-system
+| Type | Description | Author |
+|------|-------------|--------|
+| chore | PR #144: 升级 @types/node 26 并通过本地验证 | @jixiaoyong |
+
+---
+Auto deploy by GitHub Action
+Source: blog_source_code@e7f6265a
+Date: 2027-01-03 02:42:34
+
+---
+
+
 ## [2027-01-03 01:44:55] Deploy
 
 **Scope**: blog,imissyou,editor
