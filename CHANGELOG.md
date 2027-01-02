@@ -1,5 +1,34 @@
 # Changelog
 
+## [2027-01-02 23:56:58] Deploy
+
+**Scope**: blog-system,editor,imissyou-system
+**Authors**: jixiaoyong, dependabot[bot], JI,XIAOYONG, jixiaoyong (Muse BOT)
+
+## blog-system
+| Type | Description | Author |
+|------|-------------|--------|
+| build | bump the dependencies group across 1 directory with 27 updates | @dependabot[bot] |
+
+## editor
+| Type | Description | Author |
+|------|-------------|--------|
+| fix | 统一 @tiptap 版本并修复 PR #126 构建 | @jixiaoyong |
+| build | bump the dependencies group across 1 directory with 27 updates | @dependabot[bot] |
+
+## imissyou-system
+| Type | Description | Author |
+|------|-------------|--------|
+| build | bump the dependencies group across 1 directory with 27 updates | @dependabot[bot] |
+
+---
+Auto deploy by GitHub Action
+Source: blog_source_code@21304442
+Date: 2027-01-02 23:56:58
+
+---
+
+
 ## [2026-12-27 03:33:29] Deploy
 
 **Scope**: editor,imissyou-system
