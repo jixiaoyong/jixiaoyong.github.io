@@ -1,5 +1,28 @@
 # Changelog
 
+## [2027-01-03 01:25:09] Deploy
+
+**Scope**: editor,imissyou-system
+**Authors**: jixiaoyong
+
+## editor
+| Type | Description | Author |
+|------|-------------|--------|
+| other | 清理未生效的历史 Tailwind 类名并修正等价类 | @jixiaoyong |
+
+## imissyou-system
+| Type | Description | Author |
+|------|-------------|--------|
+| other | 清理未生效的历史 Tailwind 类名并修正等价类 | @jixiaoyong |
+
+---
+Auto deploy by GitHub Action
+Source: blog_source_code@948f3a5f
+Date: 2027-01-03 01:25:09
+
+---
+
+
 ## [2027-01-03 01:20:16] Deploy
 
 **Scope**: editor,imissyou-system
